@@ -110,6 +110,17 @@ class Builder
                 $this->getFiles($source, $targetinfo, $files);
             }
         }
+        //added to prevent later than php 8.3 versions from including code where there should be a file
+        //https://github.com/webdevvie/pakket/issues/1
+
+        $shouldBeFiles= ['index','indexWeb'];
+        foreach($shouldBeFiles as $shouldBeFile) {
+            if (isset($config[$shouldBeFile]) && !isset($files[$config[$shouldBeFile]])) {
+                $this->output->writeln("<error> Config $shouldBeFile is not an existing file</error>");
+                throw new \Exception($shouldBeFile.' is not a valid file', 500);
+            }
+        }
+
         $pharFile = new \Phar($targetPath, 0, $filename);
         $pharFile->setSignatureAlgorithm(\Phar::SHA512);
         if (isset($config['index'])) {
@@ -195,7 +206,7 @@ class Builder
             $this->output->writeln("<info>Writing file</info>");
             $pharFile->stopBuffering();
         }
-        $this->handleRunCommands('post',$path, $targetPath, $config);
+        $this->handleRunCommands('post', $path, $targetPath, $config);
         return true;
     }
 
